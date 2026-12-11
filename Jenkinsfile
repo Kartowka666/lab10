@@ -1,8 +1,9 @@
 pipeline {
     agent any
-    environment {
+      environment {
         CI = 'true'
         BROWSER = 'none'
+        PATH = "C:\\Windows\\System32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Program Files\\Git\\cmd;C:\\Program Files\\nodejs;${env.PATH}"
     }
     stages {
         stage('Build') {

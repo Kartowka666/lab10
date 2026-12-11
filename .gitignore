@@ -1,0 +1,5 @@
+node_modules
+build
+.pidfile
+.DS_Store
+npm-debug.log*

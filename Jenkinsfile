@@ -1,25 +1,31 @@
 pipeline {
     agent any
-        environment {
-        JAVA_HOME = 'D:\\JDK'
-        PATH = "D:\\JDK\\bin;C:\\Windows\\System32;C:\\Windows;${env.PATH}"
-            }
+    environment {
+        CI = 'true'
+        BROWSER = 'none'
+    }
     stages {
         stage('Build') {
             steps {
-                sh 'npm install'
+                bat 'npm install'
             }
         }
         stage('Test') {
             steps {
-                sh './jenkins/scripts/test.sh'
+                bat 'npm test'
             }
         }
         stage('Deliver') {
             steps {
-                sh './jenkins/scripts/deliver.sh'
+                bat 'npm run build'
+                withEnv(['JENKINS_NODE_COOKIE=dontKillMe']) {
+                    bat 'start "" /B cmd /c "npm start"'
+                }
                 input message: 'Finished using the web site? (Click "Proceed" to continue)'
-                sh './jenkins/scripts/kill.sh'
+                bat '''
+                    for /f "tokens=5" %%a in ('netstat -aon ^| findstr :3000 ^| findstr LISTENING') do taskkill /F /PID %%a
+                    exit /b 0
+                '''
             }
         }
     }
